@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Kyla Nuarin | Web Developer & Graphic Designer Portfolio">
+  <title>Kyla Nuarin | Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="prefetch" href="home.html">
+  <link rel="stylesheet" href="landing.css">
+  <noscript><meta http-equiv="refresh" content="0; url=home.html"></noscript>
+</head>
+<body>
+  <!-- Animated background -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <i class="orb o1" aria-hidden="true"></i><i class="orb o2" aria-hidden="true"></i>
+  <i class="grain" aria-hidden="true"></i>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Loader -->
+  <main class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading Kyla Nuarin portfolio">
+    <header class="hud">
+      <span><i class="dot"></i>Kyla Nuarin</span>
+      <span>Portfolio 2026</span>
+    </header>
+
+    <section class="center">
+      <p class="role" id="role" aria-hidden="true"></p>
+      <div class="count" aria-hidden="true"><b id="pct">00</b><span>%</span></div>
+      <h1 class="name" id="name" aria-label="Kyla Nuarin"><span class="w" data-t="Kyla"></span><span class="w accent" data-t="Nuarin"></span></h1>
+    </section>
+
+    <footer class="hud">
+      <span id="status">Initializing</span>
+      <span>Cainta, Rizal</span>
+    </footer>
+  </main>
+
+  <div class="track" aria-hidden="true"><i id="bar"></i></div>
+
+  <!-- Exit transition: matches the reveal on home.html so the hand-off is seamless -->
+  <div class="warp" id="warp" aria-hidden="true">
+    <i class="p t"></i><i class="p b"></i>
+    <div class="tx"><small>Kyla Nuarin</small><b>Portfolio</b><i></i></div>
+  </div>
+
+  <script src="landing.js"></script>
+</body>
+</html>

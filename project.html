@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project | Kyla Nuarin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* hero: preview window sits closer to the text (desktop only; mobile layout unchanged) */
+    @media (min-width: 961px) {
+      .pj-hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 3vw, 3.5rem); }
+      .pj-device { margin-left: -2.5rem; }
+    }
+
+    /* justified paragraphs */
+    .pj-desc, .feat p { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+
+    /* hero text: smaller fonts + tighter spacing so everything fits on one screen */
+    .pj-hero { padding-top: 6.5rem; padding-bottom: 3rem; }
+    .pj-text { gap: 1rem; width: 100%; max-width: 36rem; }
+    .pj-title { font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 1.08; letter-spacing: -.03em; }
+    .pj-tagline { font-size: clamp(.95rem, 1.2vw, 1.1rem); line-height: 1.5; max-width: none; }
+    .pj-desc { font-size: clamp(1rem, 1.15vw, 1.1rem); line-height: 1.75; max-width: none; color: rgba(255,255,255,.8); }
+
+    /* meta row: Year / Role / Status on one line, Technologies full width below (same width as the text) */
+    .pj-meta { width: 100%; gap: .7rem; align-items: stretch; }
+    .pj-meta div { padding: .65rem 1rem; }
+    .pj-meta small { font-size: .58rem; }
+    .pj-meta span { font-size: .88rem; }
+    .pj-meta .pj-tech { flex: 1 1 100%; }
+    .pj-meta .pj-tech .tl { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; margin-top: .15rem; }
+    .pj-meta .pj-tech .tl span { display: inline-flex; align-items: center; gap: .45rem; font-size: .88rem; font-weight: 500; }
+    .pj-meta .pj-tech svg { width: 18px; height: 18px; flex: none; }
+    .pj-meta .pj-tech .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+    .pj-cta-row .btn-primary, .pj-cta-row .btn-ghost { padding: .9rem 1.5rem; font-size: .75rem; }
+
+    /* wider content so there's less empty space on the left and right sides */
+    :root { --sec-x: clamp(1.25rem, 9vw, 14rem); }   /* side margin of the sections: raise for bigger margins, lower for wider content */
+    .pj-sec { max-width: none !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box !important;
+      padding-left: var(--sec-x) !important; padding-right: var(--sec-x) !important; }
+    .pj-sec > *, .gal, .feat-grid { max-width: none !important; }
+    .gal, .feat-grid { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+    .pager { max-width: none !important; padding-left: var(--sec-x) !important; padding-right: var(--sec-x) !important; }
+    .pj-cta { max-width: none !important; margin-left: var(--sec-x) !important; margin-right: var(--sec-x) !important; }
+
+    /* gallery: equal 3-column grid (6-col base, each shot spans 2). Leftover shots on the last row are centered. */
+    .gal.many { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: none; gap: 1.4rem; }
+    .gal.many .pj-shot,
+    .gal.many .pj-shot:first-child,
+    .gal.many.r1 .pj-shot:first-child,
+    .gal.many.r2 .pj-shot:nth-child(-n+2) { grid-column: span 2; grid-row: auto; aspect-ratio: 16 / 9; min-height: 0; }
+    .gal.many.r1 .pj-shot:last-child { grid-column: 3 / span 2; }
+    .gal.many.r2 .pj-shot:nth-last-child(2) { grid-column: 2 / span 2; }
+    .gal.many.r2 .pj-shot:last-child { grid-column: 4 / span 2; }
+    @media (max-width: 900px) {
+      .gal.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gal.many .pj-shot, .gal.many .pj-shot:first-child, .gal.many.r1 .pj-shot:first-child, .gal.many.r1 .pj-shot:last-child,
+      .gal.many.r2 .pj-shot:nth-child(-n+2), .gal.many.r2 .pj-shot:nth-last-child(2), .gal.many.r2 .pj-shot:last-child { grid-column: auto; }
+      .gal.many .pj-shot:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) {
+      .gal.many { grid-template-columns: 1fr; }
+      .gal.many .pj-shot:last-child:nth-child(odd) { grid-column: auto; }
+    }
+
+    /* gallery: show every screenshot in its ORIGINAL size/ratio (no cropping) */
+    .gal { align-items: start; }
+    .gal .pj-shot, .gal.many .pj-shot, .gal.many .pj-shot:first-child { aspect-ratio: auto !important; min-height: 0 !important; background: #050505; }
+    .gal .pj-shot img { position: relative; z-index: 1; display: block; width: 100%; height: auto; object-fit: contain; }
+    .gal .pj-shot:not(:has(img)) { aspect-ratio: 16 / 9 !important; }   /* placeholder keeps a box when the image is missing */
+
+    /* back-to-top button */
+    .to-top { position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 240; width: 52px; height: 52px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; border: 1px solid rgba(253,80,4,.6); background: rgba(12,12,12,.85); color: var(--orange); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.6), 0 0 24px rgba(253,80,4,.25); opacity: 0; visibility: hidden; transform: translateY(18px) scale(.85); transition: opacity .35s ease, transform .45s var(--ease), visibility .35s, background .3s ease, color .3s ease; }
+    .to-top.show { opacity: 1; visibility: visible; transform: none; }
+    .to-top svg { width: 26px; height: 26px; transition: transform .35s var(--ease); }
+    .to-top:hover { background: var(--orange); color: #000; }
+    .to-top:hover svg { transform: translateY(-3px); }
+    .to-top:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .tt-in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+    .to-top::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--orange); opacity: 0; pointer-events: none; }
+    .to-top.go { animation: ttBounce .75s var(--ease); }
+    .to-top.go::after { animation: ttRing .75s ease-out; }
+    .to-top.go svg { animation: ttShoot .75s cubic-bezier(.5, 0, .2, 1); }
+    @keyframes ttBounce { 0% { transform: scale(1); } 22% { transform: scale(.84); } 60% { transform: translateY(-8px) scale(1.08); } 100% { transform: none; } }
+    @keyframes ttRing { 0% { transform: scale(1); opacity: .95; } 100% { transform: scale(2.3); opacity: 0; } }
+    @keyframes ttShoot { 0% { transform: translateY(0); opacity: 1; } 40% { transform: translateY(-30px); opacity: 0; } 41% { transform: translateY(30px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .to-top.go, .to-top.go::after, .to-top.go svg { animation: none; } }
+    @media (max-width: 640px) { .to-top { right: 1rem; bottom: 1rem; width: 46px; height: 46px; } }
+
+    /* =============== RESPONSIVE (tablet / phone) =============== */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    img, svg { max-width: 100%; }
+
+    @media (max-width: 960px) {
+      .pj-hero { padding-top: 6.5rem; padding-bottom: 2.5rem; gap: 2rem; }
+      .pj-text, .pj-tagline, .pj-desc { max-width: none; width: 100%; }
+      .pj-sec { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+      .pj-sec-head { margin-bottom: 1.8rem; }
+      .pj-cta h2 { max-width: none; }
+    }
+
+    @media (max-width: 640px) {
+      .pj-top { padding: .75rem 1rem; gap: .6rem; }
+      .pj-back { padding: .6rem 1rem; font-size: .8rem; }
+      .pj-hero { padding-left: 1.25rem; padding-right: 1.25rem; padding-top: 5.8rem; }
+      .pj-title { font-size: clamp(2.2rem, 11vw, 3rem); }
+      .pj-desc { font-size: .95rem; line-height: 1.75; }
+      .pj-meta { gap: .6rem; }
+      .pj-meta div { flex: 1 1 auto; padding: .7rem .9rem; }
+      .pj-cta-row { gap: .7rem; }
+      .pj-cta-row .btn-primary, .pj-cta-row .btn-ghost { width: 100%; text-align: center; }
+      .pj-float { width: 46px; height: 46px; padding: 10px; border-radius: 14px; }
+      .feat { padding: 1.4rem 1.2rem 1.5rem; }
+      .feat-no { font-size: 2.4rem; }
+      .marquee span { font-size: 1.6rem; }
+      .pj-wrapcta { padding: 2rem 0; }
+      .pj-cta { padding: 2.2rem 1.25rem; border-radius: 24px; }
+      .pj-cta h2 { font-size: clamp(1.7rem, 8vw, 2.4rem); }
+      .pj-cta p { font-size: .95rem; }
+      .pager { padding-bottom: 2rem; gap: 1rem; }
+      .pg { padding: 1.2rem 1.3rem; }
+      .pj-foot { padding: 1.6rem 1.25rem 5.5rem; font-size: .72rem; letter-spacing: .06em; }
+    }
+
+    @media (max-width: 380px) {
+      .pj-title { font-size: 2.1rem; }
+      .pj-crumbs { display: none; }
+    }
+
+    /* phones in landscape: keep the hero from forcing a full screen */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .pj-hero { min-height: auto; }
+    }
+  </style>
+</head>
+<body class="pj">
+
+<div class="pj-progress" id="pjProgress" aria-hidden="true"></div>
+
+<!-- top bar: Back + breadcrumb + counter -->
+<header class="pj-top">
+  <a class="pj-back" href="home.html#projects" id="pjBack">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    Back
+  </a>
+  <div class="pj-crumbs"><a href="home.html#projects">Projects</a><i>&rsaquo;</i><b id="crumbTitle"></b></div>
+  <div class="pj-count" id="pjCount"></div>
+</header>
+
+<main id="pjMain"></main>
+
+<footer class="pj-foot">&copy; <span id="yr"></span> Kyla Nuarin. All rights reserved.</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top"><span class="tt-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></span></button>
+
+<script src="portfolio-data.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var P = window.PROJECTS || [], ICONS = window.TECH_ICONS || {};
+  var main = document.getElementById("pjMain");
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var ARROW = '<svg class="pj-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  /* which project? project.html?id=3 */
+  var id = parseInt(new URLSearchParams(location.search).get("id"), 10);
+  var i = P.findIndex(function (p) { return p.id === id; });
+  if (i < 0) i = 0;
+  var p = P[i];
+
+  if (!p) {
+    main.innerHTML = '<section class="pj-hero"><div class="pj-text"><h1 class="pj-title">Project <span class="accent">not found</span></h1><a class="btn-primary" href="home.html#projects">Back to projects</a></div></section>';
+    return;
+  }
+
+  var no = pad(p.id);
+  var cover = p.cover || "images/projects/project-" + no + ".png";
+  var prev = P[(i - 1 + P.length) % P.length], next = P[(i + 1) % P.length];
+  document.title = p.title + " | Kyla Nuarin";
+  document.getElementById("crumbTitle").textContent = p.title;
+  document.getElementById("pjCount").innerHTML = "<b>" + no + "</b> / " + pad(P.length);
+
+  /* title: split into words, last word in orange */
+  var words = p.title.split(" ");
+  var titleHtml = words.map(function (w, k) {
+    return '<span class="w' + (k === words.length - 1 ? " accent" : "") + '" style="--w:' + k + '">' + esc(w) + "</span>";
+  }).join(" ");
+
+  function ph(label, big) { return '<div class="ph"><i class="dots"></i><b>' + big + "</b><small>" + label + "</small></div>"; }
+  function shot(n) {
+    return '<div class="pj-shot rise">' + ph("Screenshot " + n, no) +
+      '<img src="images/projects/project-' + no + "-" + n + '.png" alt="' + esc(p.title) + " screenshot " + n + '" loading="lazy" onerror="this.remove()"></div>';
+  }
+
+  /* gallery: as many screenshots as the project says (gallery: N), default 3 */
+  var galCount = parseInt(p.gallery, 10);
+  if (!(galCount > 0)) galCount = 3;
+  var shots = "";
+  for (var g = 1; g <= galCount; g++) shots += shot(g);
+
+  /* technologies: shown inside the Year / Role / Status row */
+  var techMeta = '<div class="pj-tech"><small>Technologies</small><span class="tl">' +
+    p.tech.map(function (t) {
+      return "<span>" + (ICONS[t] || '<i class="dot"></i>') + esc(t) + "</span>";
+    }).join("") + "</span></div>";
+
+  var feats = (p.features || []).map(function (f, k) {
+    return '<article class="feat glow rise"><span class="feat-no">' + pad(k + 1) + "</span><h3>" + esc(f.title) + "</h3><p>" + esc(f.text) + "</p></article>";
+  }).join("");
+
+  var floats = p.tech.filter(function (t) { return ICONS[t]; }).slice(0, 3).map(function (t, k) {
+    return '<span class="pj-float f' + (k + 1) + '" style="--fd:-' + (k * 1.3) + 's" title="' + esc(t) + '">' + ICONS[t] + "</span>";
+  }).join("");
+
+  var ctas = '<a class="btn-primary" href="home.html#contact">Start a project like this ' + ARROW + "</a>";
+  if (p.live) ctas += '<a class="btn-ghost" href="' + esc(p.live) + '" target="_blank" rel="noopener">Live demo</a>';
+  if (p.repo) ctas += '<a class="btn-ghost" href="' + esc(p.repo) + '" target="_blank" rel="noopener">Source code</a>';
+
+  var strip = ["Available for projects", "Let's build something great", "Design that works", "Code that lasts"];
+  var mq = strip.concat(strip).map(function (t) { return "<span>" + t + "</span>"; }).join("");
+
+  main.innerHTML =
+    /* HERO */
+    '<section class="pj-hero"><div class="work-bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i></div>' +
+      '<div class="pj-text">' +
+        '<p class="pj-eyebrow pj-in" style="--d:0">' + esc(p.category) + " &middot; " + no + "</p>" +
+        '<h1 class="pj-title">' + titleHtml + "</h1>" +
+        '<p class="pj-tagline pj-in" style="--d:450">' + esc(p.tagline) + "</p>" +
+        '<p class="pj-desc pj-in" style="--d:600">' + esc(p.description) + "</p>" +
+        '<div class="pj-meta pj-in" style="--d:750">' +
+          "<div><small>Year</small><span>" + esc(p.year) + "</span></div>" +
+          "<div><small>Role</small><span>" + esc(p.role) + "</span></div>" +
+          '<div><small>Status</small><span class="live">' + esc(p.status) + "</span></div>" +
+          techMeta +
+        "</div>" +
+        '<div class="pj-cta-row pj-in" style="--d:900">' + ctas + "</div>" +
+      "</div>" +
+      '<div class="pj-device pj-in" id="pjDevice" style="--d:400">' + floats +
+        '<div class="pj-win" id="pjWin"><div class="pj-bar"><i></i><i></i><i></i><span>' + esc(p.title.toLowerCase().replace(/\s+/g, "-")) + '.preview</span></div>' +
+          '<div class="pj-screen">' + ph("Cover image", no) + '<img src="' + esc(cover) + '" alt="' + esc(p.title) + ' preview" onerror="this.remove()"></div></div>' +
+      "</div>" +
+    "</section>" +
+
+    /* FEATURES */
+    (feats ? '<section class="pj-sec"><div class="pj-sec-head rise"><p class="eyebrow">What it does</p><h2 class="pj-h2">Key <span class="accent">Features</span></h2></div>' +
+      '<div class="feat-grid">' + feats + "</div></section>" : "") +
+
+    /* GALLERY */
+    '<section class="pj-sec"><div class="pj-sec-head rise"><p class="eyebrow">See it in action</p><h2 class="pj-h2">Project <span class="accent">Gallery</span></h2></div>' +
+      '<div class="gal' + (galCount >= 3 ? " many r" + (galCount % 3) : "") + '">' + shots + "</div></section>" +
+
+    /* CALL TO ACTION */
+    '<div class="marquee" aria-hidden="true"><div class="marquee-track">' + mq + "</div></div>" +
+    '<div class="pj-wrapcta"><section class="pj-cta rise">' +
+      '<p class="eyebrow">Your turn</p><h2>Have an idea like this? Let&rsquo;s build <span class="accent">yours.</span></h2>' +
+      "<p>I turn ideas into clean, responsive, user-friendly digital experiences. Tell me what you have in mind and let&rsquo;s make it real.</p>" +
+      '<div class="pj-cta-row"><a class="btn-primary" href="home.html#contact">Let&rsquo;s work together ' + ARROW + '</a><a class="btn-ghost" href="home.html#projects">View all projects</a></div>' +
+    "</section></div>" +
+
+    /* PREV / NEXT */
+    '<nav class="pager" aria-label="More projects">' +
+      '<a class="pg glow rise" href="project.html?id=' + prev.id + '"><small>&larr; Previous project</small><b>' + esc(prev.title) + "</b><span>" + esc(prev.category) + "</span></a>" +
+      '<a class="pg next glow rise" href="project.html?id=' + next.id + '"><small>Next project &rarr;</small><b>' + esc(next.title) + "</b><span>" + esc(next.category) + "</span></a>" +
+    "</nav>";
+
+  /* ---------- scroll progress bar ---------- */
+  var bar = document.getElementById("pjProgress");
+  function prog() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ")";
+  }
+  window.addEventListener("scroll", function () { requestAnimationFrame(prog); }, { passive: true });
+  prog();
+
+  /* ---------- reveal on scroll ---------- */
+  var rises = [].slice.call(document.querySelectorAll(".rise"));
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target, d = parseInt(el.getAttribute("data-d") || "0", 10);
+        io.unobserve(el); el.classList.add("in");
+        setTimeout(function () { el.style.transitionDelay = "0ms"; el.classList.add("done"); }, 900 + d);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -4% 0px" });
+    rises.forEach(function (el, k) {
+      var d = (k % 4) * 90;
+      el.setAttribute("data-d", d); el.style.transitionDelay = d + "ms"; io.observe(el);
+    });
+  } else { rises.forEach(function (el) { el.classList.add("in", "done"); }); }
+
+  /* ---------- cursor spotlight on glow cards ---------- */
+  document.addEventListener("pointermove", function (e) {
+    var c = e.target.closest && e.target.closest(".glow");
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    c.style.setProperty("--my", (e.clientY - r.top) + "px");
+  });
+
+  /* ---------- 3D tilt on the preview window ---------- */
+  var dev = document.getElementById("pjDevice"), win = document.getElementById("pjWin");
+  if (dev && win && !reduce) {
+    dev.addEventListener("pointermove", function (e) {
+      var r = dev.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      win.style.setProperty("--ry", (x * 14).toFixed(2) + "deg");
+      win.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg");
+    });
+    dev.addEventListener("pointerleave", function () { win.style.removeProperty("--ry"); win.style.removeProperty("--rx"); });
+  }
+
+  /* ---------- back to top button ---------- */
+  var toTop = document.getElementById("toTop");
+  function topBtn() { toTop.classList.toggle("show", window.scrollY > 500); }
+  window.addEventListener("scroll", topBtn, { passive: true });
+  topBtn();
+  toTop.addEventListener("click", function () {
+    toTop.classList.remove("go"); void toTop.offsetWidth; toTop.classList.add("go");
+    setTimeout(function () { toTop.classList.remove("go"); }, 800);
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+
+  /* ---------- soft fade when leaving the page ---------- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[href]");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || a.target === "_blank") return;
+    var u = new URL(a.href, location.href);
+    if (u.origin !== location.origin) return;
+    e.preventDefault();
+    document.body.classList.add("page-out");
+    setTimeout(function () { location.href = a.href; }, reduce ? 0 : 320);
+  });
+  window.addEventListener("pageshow", function () { document.body.classList.remove("page-out"); });
+})();
+</script>
+</body>
+</html>

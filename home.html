@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kyla Nuarin | Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      html.from-landing #reveal {
+        display: block;
+      }
+      #reveal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        pointer-events: none;
+      }
+      #reveal .p {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 50.3%;
+        background: radial-gradient(
+          circle at center,
+          #ff6a2a,
+          #fd5004 55%,
+          #b53400
+        );
+        background-size: 100% 200%;
+        transition: transform 1.15s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      #reveal .t {
+        top: 0;
+        background-position: top;
+      }
+      #reveal .b {
+        bottom: 0;
+        background-position: bottom;
+      }
+      #reveal .tx {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 0.6rem;
+        text-align: center;
+        color: #000;
+        font-family: Poppins, system-ui, sans-serif;
+        transition:
+          opacity 0.5s,
+          transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      #reveal .tx small {
+        font-size: clamp(0.7rem, 2vw, 0.85rem);
+        font-weight: 600;
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+      }
+      #reveal .tx b {
+        font-size: clamp(2.6rem, 12vw, 6rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+      #reveal .tx i {
+        display: block;
+        width: min(180px, 40vw);
+        height: 2px;
+        background: #000;
+      }
+      #reveal.go .tx {
+        opacity: 0;
+        transform: scale(1.1);
+      }
+      #reveal.go .t {
+        transform: translateY(-101%);
+      }
+      #reveal.go .b {
+        transform: translateY(101%);
+      }
+      #reveal.done {
+        display: none !important;
+      }
+    </style>
+    <script>
+      try {
+        if (sessionStorage.getItem("kn-enter")) {
+          document.documentElement.classList.add("from-landing");
+          sessionStorage.removeItem("kn-enter");
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="reveal" aria-hidden="true">
+      <i class="p t"></i><i class="p b"></i>
+      <div class="tx"><small>Kyla Nuarin</small><b>Portfolio</b><i></i></div>
+    </div>
+
+    <!-- NAV -->
+    <header class="site-header">
+      <nav aria-label="Main">
+        <ul class="navbar">
+          <li class="nav-pill" aria-hidden="true"></li>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <!-- HOME -->
+      <section class="hero" id="home">
+        <div class="hero-bg" id="heroBg" aria-hidden="true">
+          <!-- Fallback glows (hidden automatically when the animated canvas runs) -->
+          <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+          <!-- Live animated background (WebGL). Optional: drop a file at media/home-bg.mp4 and it plays instead. -->
+          <video
+            class="hero-video"
+            id="heroVideo"
+            muted
+            loop
+            playsinline
+            preload="auto"
+            aria-hidden="true"
+          ></video>
+          <canvas class="hero-canvas" id="heroCanvas"></canvas>
+          <span class="grain"></span>
+        </div>
+        <div class="hero-text">
+          <p class="intro">Hello, digital world! I'm</p>
+          <h1 class="name">
+            <span>Kyla</span> <span class="accent">Nuarin</span>
+          </h1>
+          <p class="typed-line">
+            I am here to <span class="typed" id="typed"></span
+            ><span class="caret" aria-hidden="true"></span>
+          </p>
+          <p class="bio">
+            I'm a passionate UI/UX Designer and Web Developer who enjoys turning
+            creative ideas into meaningful digital experiences. I focus on
+            designing visually appealing interfaces and building responsive,
+            user-friendly websites that combine creativity, functionality, and
+            simplicity. With every project, I strive to learn, innovate, and
+            bring ideas to life through design and technology.
+          </p>
+          <p class="bio-cta">Let's create something amazing together!</p>
+          <a class="btn-primary" href="#contact">Let's work together!</a>
+        </div>
+
+        <!-- Hanging ID card: drag to swing, click to flip -->
+        <div class="id-stage" id="idStage">
+          <div class="lanyard" id="lanyard">
+            <span class="lace-text" aria-hidden="true"></span>
+          </div>
+          <div
+            class="tag"
+            id="tag"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label="Kyla Nuarin ID card. Drag to swing it, click to flip it."
+          >
+            <div class="clip" aria-hidden="true"></div>
+            <div class="tag-inner">
+              <img
+                class="face front"
+                src="images/1.png"
+                alt="Front of the ID card: Kyla Nuarin, Developer"
+                draggable="false"
+              />
+              <img
+                class="face back"
+                src="images/2.png"
+                alt="Back of the ID card: scan the QR code to connect"
+                draggable="false"
+              />
+            </div>
+          </div>
+          <p class="id-hint">Drag the card. Click to flip.</p>
+        </div>
+      </section>
+
+      <!-- Next sections (we build these one by one) -->
+      <!-- ABOUT -->
+      <section class="about" id="about">
+        <div class="about-bg" aria-hidden="true"></div>
+        <header class="about-head reveal">
+          <p class="eyebrow">Get to Know Me</p>
+          <h2 class="about-title">About <span class="accent">Me</span></h2>
+        </header>
+
+        <div class="about-grid">
+          <!-- LEFT: self intro -->
+          <div class="about-intro reveal from-left">
+            <h3 class="hi">Hi, I'm <span class="accent">Kyla Nuarin</span></h3>
+            <p>
+              An aspiring <mark>UI/UX Designer</mark> and
+              <mark>Web Developer</mark> currently pursuing a Bachelor of
+              Science in Information Systems.
+            </p>
+            <p>
+              I have a passion for combining creativity and technology to create
+              meaningful digital experiences. I enjoy designing intuitive user
+              interfaces, developing <mark>responsive websites</mark>, and
+              transforming ideas into visually appealing and functional
+              solutions.
+            </p>
+            <p>
+              I believe that great design is not just about appearance but also
+              about creating experiences that are <mark>simple</mark>,
+              <mark>accessible</mark>, and <mark>user-friendly</mark>. I am
+              always eager to learn new technologies, improve my skills, and
+              explore opportunities that help me grow as a designer and
+              developer.
+            </p>
+            <div class="about-cta">
+              <a class="btn-primary" href="#projects">View My Projects</a>
+              <a
+                class="btn-ghost"
+                href="Kyla-Nuarin-Resume.pdf"
+                download="Kyla-Nuarin-Resume.pdf"
+                >Download Resume</a
+              >
+            </div>
+          </div>
+
+          <!-- CENTER: photo, hover reveals the alter-ego version under the cursor -->
+          <figure class="about-photo reveal" id="aboutPhoto">
+            <div class="photo-ring" aria-hidden="true"></div>
+            <div class="photo-stack">
+              <img
+                class="p-base"
+                src="images/about-photo.png"
+                alt="Kyla Nuarin in a black blazer, arms crossed, smiling"
+                draggable="false"
+              />
+              <img
+                class="p-reveal"
+                src="images/about-hover.png"
+                alt=""
+                aria-hidden="true"
+                draggable="false"
+              />
+            </div>
+            <figcaption class="photo-hint">Hover over me</figcaption>
+          </figure>
+
+          <!-- RIGHT: self facts -->
+          <ul class="about-facts reveal from-right">
+            <li>
+              <span class="k">Role</span
+              ><span class="v">UI/UX Designer &amp; Web Developer</span>
+            </li>
+            <li>
+              <span class="k">Studying</span
+              ><span class="v">BS Information Systems</span>
+            </li>
+            <li>
+              <span class="k">Focus</span
+              ><span class="v">Responsive, user-friendly websites</span>
+            </li>
+            <li>
+              <span class="k">Also does</span
+              ><span class="v"
+                >Print design, visual presentations &amp; video editing</span
+              >
+            </li>
+            <li>
+              <span class="k">Design belief</span
+              ><span class="v">Simple, accessible, user-friendly</span>
+            </li>
+            <li>
+              <span class="k">Always</span
+              ><span class="v">Learning new tech &amp; growing every day</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- EDUCATIONAL BACKGROUND: a timeline from elementary to now -->
+        <div class="edu reveal">
+          <div class="edu-head">
+            <p class="eyebrow">My Journey</p>
+            <h3 class="edu-title">
+              Educational <span class="accent">Background</span>
+            </h3>
+          </div>
+          <ol class="edu-track">
+            <span class="edu-line" aria-hidden="true"></span>
+            <li class="edu-card">
+              <span class="node"
+                ><img
+                  src="images/edu-ces.png"
+                  alt="Cainta Elementary School seal"
+                  loading="lazy"
+              /></span>
+              <div class="body">
+                <span class="year">2018</span>
+                <small>Elementary</small>
+                <h4>Cainta Elementary School</h4>
+                <p>Class of 2018</p>
+              </div>
+            </li>
+            <li class="edu-card">
+              <span class="node"
+                ><img
+                  src="images/edu-fpfmnhs.png"
+                  alt="Francisco P. Felix Memorial National High School seal"
+                  loading="lazy"
+              /></span>
+              <div class="body">
+                <span class="year">2022</span>
+                <small>Junior High School</small>
+                <h4>Francisco P. Felix Memorial National High School</h4>
+                <p>Class of 2022</p>
+                <em class="pill">95% GPA &bull; With High Honors</em>
+              </div>
+            </li>
+            <li class="edu-card">
+              <span class="node"
+                ><img
+                  src="images/edu-cshs.png"
+                  alt="Cainta Senior High School seal"
+                  loading="lazy"
+              /></span>
+              <div class="body">
+                <span class="year">2024</span>
+                <small>Senior High School</small>
+                <h4>Cainta Senior High School</h4>
+                <p>ICT Strand &bull; Class of 2024</p>
+                <em class="pill">96% GPA &bull; With High Honors</em>
+              </div>
+            </li>
+            <li class="edu-card now">
+              <span class="node"
+                ><img
+                  src="images/edu-occ.png"
+                  alt="One Cainta College seal"
+                  loading="lazy"
+              /></span>
+              <div class="body">
+                <span class="year">Present</span>
+                <small>College</small>
+                <h4>One Cainta College</h4>
+                <p>Bachelor of Science in Information Systems</p>
+                <em class="pill live">Currently pursuing</em>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <!-- PROJECTS / CERTIFICATES / TECH STACK -->
+      <section class="work" id="projects">
+        <div class="work-bg" aria-hidden="true">
+          <i class="orb o1"></i><i class="orb o2"></i>
+        </div>
+
+        <header class="work-head reveal">
+          <p class="eyebrow">My Work</p>
+          <h2 class="work-title">My <span class="accent">Portfolio</span></h2>
+          <p class="work-sub">
+            Projects I've built, certificates I've earned, and the tools I use
+            to bring ideas to life.
+          </p>
+        </header>
+
+        <div
+          class="work-tabs reveal"
+          role="tablist"
+          aria-label="Portfolio sections"
+        >
+          <span class="tab-pill" aria-hidden="true"></span>
+          <button
+            class="tab is-active"
+            type="button"
+            role="tab"
+            id="tab-projects"
+            aria-selected="true"
+            aria-controls="panel-projects"
+            data-panel="projects"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+            </svg>
+            Projects <span class="tab-count" id="countProjects"></span>
+          </button>
+          <button
+            class="tab"
+            type="button"
+            role="tab"
+            id="tab-certs"
+            aria-selected="false"
+            aria-controls="panel-certs"
+            data-panel="certs"
+            tabindex="-1"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="9" r="6" />
+              <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" />
+            </svg>
+            Certificates <span class="tab-count">15</span>
+          </button>
+          <button
+            class="tab"
+            type="button"
+            role="tab"
+            id="tab-tech"
+            aria-selected="false"
+            aria-controls="panel-tech"
+            data-panel="tech"
+            tabindex="-1"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="5" width="14" height="14" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path
+                d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"
+              />
+            </svg>
+            Tech Stack <span class="tab-count" id="countTech"></span>
+          </button>
+        </div>
+
+        <div class="work-panels">
+          <!-- PROJECTS: cards are built from portfolio-data.js. Click one to open project.html -->
+          <div
+            class="panel is-active"
+            id="panel-projects"
+            role="tabpanel"
+            aria-labelledby="tab-projects"
+          >
+            <div class="proj-grid" id="projGrid"></div>
+          </div>
+
+          <!-- CERTIFICATES: 15 static cards. Drop images named cert-01.png ... cert-15.png into images/certificates/ and they appear automatically -->
+          <div
+            class="panel"
+            id="panel-certs"
+            role="tabpanel"
+            aria-labelledby="tab-certs"
+            hidden
+          >
+            <div class="cert-grid" id="certGrid">
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 01"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 01</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-01.jpg"
+                    alt="Academic Excellence (With Honors, Grade 8, Q3)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">01</span>
+                  <div>
+                    <h4>Academic Excellence (With Honors, Grade 8, Q3)</h4>
+                    <p>Francisco P. Felix Memorial NHS &bull; 2020</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 02"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 02</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-02.jpg"
+                    alt="Certificate of Recognition (With Honors, Grade 8)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">02</span>
+                  <div>
+                    <h4>Certificate of Recognition (With Honors, Grade 8)</h4>
+                    <p>Francisco P. Felix Memorial NHS &bull; 2020</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 03"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 03</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-03.jpg"
+                    alt="Academic Excellence Award (With Honors, Grade 9, Q1)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">03</span>
+                  <div>
+                    <h4>
+                      Academic Excellence Award (With Honors, Grade 9, Q1)
+                    </h4>
+                    <p>Francisco P. Felix Memorial NHS &bull; 2021</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 04"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 04</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-04.jpg"
+                    alt="Academic Excellence Award (With Honors, Grade 10, Q1)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">04</span>
+                  <div>
+                    <h4>
+                      Academic Excellence Award (With Honors, Grade 10, Q1)
+                    </h4>
+                    <p>Francisco P. Felix Memorial NHS &bull; 2021</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 05"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 05</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-05.jpg"
+                    alt="Academic Excellence Award (With High Honors, Grade 10, Q2)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">05</span>
+                  <div>
+                    <h4>
+                      Academic Excellence Award (With High Honors, Grade 10, Q2)
+                    </h4>
+                    <p>Francisco P. Felix Memorial NHS &bull; 2022</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 06"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 06</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-06.jpg"
+                    alt="Certificate of Recognition (With High Honors, Grade 10)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">06</span>
+                  <div>
+                    <h4>
+                      Certificate of Recognition (With High Honors, Grade 10)
+                    </h4>
+                    <p>Francisco P. Felix Memorial NHS &bull; 2022</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 07"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 07</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-07.jpg"
+                    alt="Academic Excellence Awardee (With Honors)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">07</span>
+                  <div>
+                    <h4>Academic Excellence Awardee (With Honors)</h4>
+                    <p>Cainta Senior High School &bull; 2023</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 08"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 08</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-08.jpg"
+                    alt="Outstanding Performance in Oral Communication"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">08</span>
+                  <div>
+                    <h4>Outstanding Performance in Oral Communication</h4>
+                    <p>Cainta Senior High School &bull; 2022</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 09"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 09</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-09.jpg"
+                    alt="Rank 1 in Academics (Grade 11 CP-CSS, Q1)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">09</span>
+                  <div>
+                    <h4>Rank 1 in Academics (Grade 11 CP-CSS, Q1)</h4>
+                    <p>Cainta Senior High School &bull; 2022</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 10"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 10</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-10.jpg"
+                    alt="Certificate of Recognition (With Honors, Grade 11, 1st Sem)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">10</span>
+                  <div>
+                    <h4>
+                      Certificate of Recognition (With Honors, Grade 11, 1st
+                      Sem)
+                    </h4>
+                    <p>Cainta Senior High School &bull; 2023</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 11"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 11</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-11.jpg"
+                    alt="Certificate of Recognition (With Honors, Grade 11, 3rd Grading)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">11</span>
+                  <div>
+                    <h4>
+                      Certificate of Recognition (With Honors, Grade 11, 3rd
+                      Grading)
+                    </h4>
+                    <p>Cainta Senior High School &bull; 2023</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 12"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 12</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-12.jpg"
+                    alt="Certificate of Recognition (With Honors, Grade 12, 1st Grading)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">12</span>
+                  <div>
+                    <h4>
+                      Certificate of Recognition (With Honors, Grade 12, 1st
+                      Grading)
+                    </h4>
+                    <p>Cainta Senior High School &bull; 2023</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 13"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 13</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-13.jpg"
+                    alt="Certificate of Recognition (With Honors, Grade 12, 1st Sem)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">13</span>
+                  <div>
+                    <h4>
+                      Certificate of Recognition (With Honors, Grade 12, 1st
+                      Sem)
+                    </h4>
+                    <p>Cainta Senior High School &bull; 2024</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 14"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 14</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-14.jpg"
+                    alt="Certificate of Recognition (With High Honors, Grade 12, 3rd Grading)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">14</span>
+                  <div>
+                    <h4>
+                      Certificate of Recognition (With High Honors, Grade 12,
+                      3rd Grading)
+                    </h4>
+                    <p>Cainta Senior High School &bull; 2024</p>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure
+                class="cert-card glow rise"
+                tabindex="0"
+                aria-label="Certificate 15"
+              >
+                <div class="cert-frame">
+                  <div class="cert-ph">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="9" r="6" />
+                      <path d="m8.5 14-1.5 8 5-3 5 3-1.5-8" /></svg
+                    ><b>Certificate 15</b><small>Image goes here</small>
+                  </div>
+                  <img
+                    src="images/certificates/cert-15.jpg"
+                    alt="Academic Excellence Awardee (With High Honors)"
+                    loading="lazy"
+                    onerror="this.remove()"
+                  />
+                </div>
+                <figcaption>
+                  <span class="cert-no">15</span>
+                  <div>
+                    <h4>Academic Excellence Awardee (With High Honors)</h4>
+                    <p>Cainta Senior High School &bull; 2024</p>
+                  </div>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- TECH STACK: built from portfolio-data.js -->
+          <div
+            class="panel"
+            id="panel-tech"
+            role="tabpanel"
+            aria-labelledby="tab-tech"
+            hidden
+          >
+            <div id="techWrap"></div>
+          </div>
+        </div>
+      </section>
+      <section class="contact" id="contact">
+        <div class="work-bg" aria-hidden="true">
+          <i class="orb o1"></i><i class="orb o2"></i>
+        </div>
+        <div class="c-marquee" aria-hidden="true">
+          <div>
+            <span>Let's work together</span><span>Let's build something</span
+            ><span>Say hello</span><span>Let's work together</span
+            ><span>Let's build something</span><span>Say hello</span>
+          </div>
+        </div>
+
+        <header class="work-head c-rise">
+          <p class="eyebrow">Contact</p>
+          <h2 class="work-title">Let's <span class="accent">Connect</span></h2>
+          <p class="work-sub">
+            Got a project, an idea, or just want to say hi? My inbox is always
+            open &mdash; I usually reply within a day.
+          </p>
+          <p class="c-status"><i></i>Available for projects &amp; collabs</p>
+        </header>
+
+        <div class="c-grid">
+          <div class="c-left">
+            <div class="c-info" id="cInfo"></div>
+            <h3 class="c-sub c-rise">Find me online</h3>
+            <div class="c-socials" id="cSocials"></div>
+          </div>
+
+          <form class="c-form glow c-rise" id="cForm" novalidate>
+            <h3>Send me a message</h3>
+            <div class="f-row">
+              <label class="f"
+                ><input type="text" name="name" placeholder=" " required /><span
+                  >Your name</span
+                ></label
+              >
+              <label class="f"
+                ><input
+                  type="email"
+                  name="email"
+                  placeholder=" "
+                  required
+                /><span>Your email</span></label
+              >
+            </div>
+            <label class="f"
+              ><input type="text" name="subject" placeholder=" " /><span
+                >Subject</span
+              ></label
+            >
+            <label class="f">
+              <textarea
+                name="message"
+                rows="5"
+                placeholder=" "
+                required
+              ></textarea
+              ><span>Your message</span></label
+            >
+            <button class="btn-primary c-send" type="submit">
+              Send message
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+              </svg>
+            </button>
+            <p class="f-note" id="cNote" role="status"></p>
+          </form>
+        </div>
+
+        <footer class="c-foot">
+          &copy; <span id="cYear"></span> Kyla Nuarin. All rights reserved.
+        </footer>
+        <div class="c-toast" id="cToast" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script src="portfolio-data.js"></script>
+    <script src="script.js"></script>
+    <script src="contact.js"></script>
+    <script>
+      (function () {
+        var r = document.getElementById("reveal");
+        if (!r || !document.documentElement.classList.contains("from-landing"))
+          return;
+        var d = false;
+        function go() {
+          if (d) return;
+          d = true;
+          setTimeout(function () {
+            r.classList.add("go");
+            setTimeout(function () {
+              r.classList.add("done");
+            }, 1400);
+          }, 450);
+        }
+        if (document.readyState === "complete") go();
+        else addEventListener("load", go);
+        setTimeout(go, 4000);
+      })();
+    </script>
+ 
+  </body>
+</html>
