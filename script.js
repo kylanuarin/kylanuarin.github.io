@@ -186,11 +186,10 @@
   var G_FALL0 = 0.5,
     G_FALL = G_FALL0,
     D_FALL = 0.955; // gravity habang bumabagsak
-  // Ang bilis ng pagbagsak ay nasa pixels, kaya sa mataas na screen (phone sa Desktop mode)
-  // mukhang super bagal. I-scale ang gravity ayon sa taas ng screen para pareho ang bilis sa laptop.
-  function gravityScale() {
-    return Math.max(1, Math.min(3.5, window.innerHeight / 900));
-  }
+  // Phone sa Desktop mode: sobrang taas ng virtual screen pero makitid ang gilid, kaya ang haba ng lace
+  // at ang bagsak ay hindi bagay (mukhang patay ang sway). Kaya ang physics ay gumagamit ng "effective
+  // height" na may parehong proporsyon sa laptop. Ganun din ang gravity: naka-base sa effective height.
+  var gs = 1;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fromLanding = document.documentElement.classList.contains("from-landing");
   var ax,
@@ -228,13 +227,13 @@
     sw = r.width;
     sh = r.height;
     left = r.left;
-    var vh = Math.min(sh, window.innerHeight);
+    var vh = Math.min(sh, window.innerHeight, sw * 1.9); // sw * 1.9: laptop-like na proporsyon
     ax = sw / 2;
     ay = -Math.round(vh * 0.16);
     var avail = vh - vh * 0.38 - 24 - 56;
     cw = Math.max(150, Math.min(360, sw * 0.7, avail * RATIO));
     L = Math.max(110, vh * 0.345);
-    var gs = gravityScale();
+    gs = Math.max(1, Math.min(3.5, vh / 900));
     G = G0 * gs;
     G_FALL = G_FALL0 * gs;
     gNow = falling ? G_FALL : G;
