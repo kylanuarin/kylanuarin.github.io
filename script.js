@@ -180,10 +180,17 @@
   if (!stage || !tag || !lanyard) return;
 
   var RATIO = 591 / 1004,
-    G = 0.3,
+    G0 = 0.3,
+    G = G0,
     DAMP = 0.992; // G: mas maliit = mas mabagal ang sway
-  var G_FALL = 0.5,
+  var G_FALL0 = 0.5,
+    G_FALL = G_FALL0,
     D_FALL = 0.955; // gravity habang bumabagsak
+  // Ang bilis ng pagbagsak ay nasa pixels, kaya sa mataas na screen (phone sa Desktop mode)
+  // mukhang super bagal. I-scale ang gravity ayon sa taas ng screen para pareho ang bilis sa laptop.
+  function gravityScale() {
+    return Math.max(1, Math.min(3.5, window.innerHeight / 900));
+  }
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fromLanding = document.documentElement.classList.contains("from-landing");
   var ax,
@@ -227,6 +234,10 @@
     var avail = vh - vh * 0.38 - 24 - 56;
     cw = Math.max(150, Math.min(360, sw * 0.7, avail * RATIO));
     L = Math.max(110, vh * 0.345);
+    var gs = gravityScale();
+    G = G0 * gs;
+    G_FALL = G_FALL0 * gs;
+    gNow = falling ? G_FALL : G;
     stage.style.setProperty("--card-w", cw + "px");
   }
   function rest() {
