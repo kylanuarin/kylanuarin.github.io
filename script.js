@@ -302,13 +302,14 @@
     lanyard.style.height = d + "px";
     lanyard.style.transform = "rotate(" + ang + "deg)";
     tag.style.transform =
-      "translate(" + (x - cw / 2) + "px," + y + "px) rotate(" + ang + "deg)";
+      "translate3d(" + (x - cw / 2) + "px," + y + "px,0) rotate(" + ang + "deg)";
   }
   function frame(ts) {
-    acc += Math.min(ts - last, 64);
+    // time-based: kahit lag ang phone, hindi mag-slow-motion ang pagbagsak
+    acc += Math.min(ts - last, 140);
     last = ts;
     var n = 0;
-    while (acc >= 16.67 && n < 4) {
+    while (acc >= 16.67 && n < 9) {
       step();
       acc -= 16.67;
       n++;
@@ -321,6 +322,7 @@
       Math.abs(x - ax) < 1.5;
     if (calm) {
       running = false;
+      window.__knBusy = false;
       return;
     }
     requestAnimationFrame(frame);
@@ -328,6 +330,7 @@
   function wake() {
     if (!running) {
       running = true;
+      window.__knBusy = true; // pause the WebGL smoke (phones) while the card moves
       last = performance.now();
       acc = 0;
       requestAnimationFrame(frame);
@@ -410,7 +413,9 @@
     var wide = window.matchMedia("(min-width: 901px)").matches;
     if (wide || !("IntersectionObserver" in window)) {
       // desktop: bumabagsak agad pagkatapos ng splash reveal
-      setTimeout(startFall, fromLanding ? 1700 : 250);
+      // phone sa Desktop mode: mas maikling hintay (mabigat na ang page)
+      var coarse = window.matchMedia("(pointer: coarse)").matches;
+      setTimeout(startFall, fromLanding ? (coarse ? 1250 : 1700) : (coarse ? 120 : 250));
     } else {
       // phone / tablet: bumabagsak lang kapag na-scroll na papunta sa ID
       new IntersectionObserver(
@@ -446,6 +451,8 @@ function initBg(bg, canvas, video, cfg) {
 
   // 1) If media/home-bg.mp4 exists, play it. Otherwise fall through to the shader.
   function useShader() {
+    var COARSE = window.matchMedia("(pointer: coarse)").matches; // phone / tablet (kahit Desktop mode)
+    var OCT = COARSE ? 3 : 5; // fewer noise layers = mas magaan sa phone GPU
     var gl = canvas.getContext("webgl", {
       antialias: false,
       alpha: false,
@@ -459,7 +466,7 @@ function initBg(bg, canvas, video, cfg) {
       "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
       "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
       "  return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}",
-      "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}",
+      "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<" + OCT + ";i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}",
       "void main(){",
       "  vec2 uv=gl_FragCoord.xy/r;",
       "  vec2 p=(gl_FragCoord.xy-.5*r)/r.y;",
@@ -512,8 +519,12 @@ function initBg(bg, canvas, video, cfg) {
     gl.uniform1f(gl.getUniformLocation(pr, "k"), cfg.k);
     gl.uniform1f(gl.getUniformLocation(pr, "sd"), cfg.sd);
 
-    var SCALE = 0.5; // render at half size: smoky look, much lighter on the GPU
+    var SCALE = COARSE ? 0.3 : 0.5; // smaller render = smoky look, much lighter on the GPU
+    var sizeW = 0;
     function size() {
+      // phone: nag-reresize pag nagtatago/lumalabas ang address bar. Huwag i-reallocate ang canvas dahil doon.
+      if (sizeW && Math.abs(bg.clientWidth - sizeW) < 2 && COARSE) return;
+      sizeW = bg.clientWidth;
       var w = Math.max(2, Math.round(bg.clientWidth * SCALE)),
         h = Math.max(2, Math.round(bg.clientHeight * SCALE));
       canvas.width = w;
@@ -545,7 +556,8 @@ function initBg(bg, canvas, video, cfg) {
         if (visible) loop();
       }).observe(bg);
     }
-    var raf = 0;
+    var raf = 0,
+      lastDraw = 0;
     function draw(now) {
       mx += (tmx - mx) * 0.06;
       my += (tmy - my) * 0.06;
@@ -557,6 +569,12 @@ function initBg(bg, canvas, video, cfg) {
       cancelAnimationFrame(raf);
       if (!visible || document.hidden) return;
       raf = requestAnimationFrame(function (now) {
+        // phone: 30fps lang, at pahinga habang gumagalaw ang ID card
+        if (COARSE && (window.__knBusy || now - lastDraw < 32)) {
+          if (!reduce) loop();
+          return;
+        }
+        lastDraw = now;
         draw(now);
         if (!reduce) loop();
       });
