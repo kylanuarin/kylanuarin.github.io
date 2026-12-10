@@ -172,148 +172,225 @@
   loop();
 })();
 
-/* ===== HOME: hanging ID card (physics drop after the splash, drag to swing, click to flip) ===== */
+/* ===== HOME: hanging ID card — real rope physics (the lace falls, snaps tight, bounces, then sways; drag to swing, click to flip) ===== */
 (function () {
   var stage = document.getElementById("idStage");
   var tag = document.getElementById("tag");
   var lanyard = document.getElementById("lanyard");
   if (!stage || !tag || !lanyard) return;
 
-  var RATIO = 591 / 1004,
-    G0 = 0.3,
-    G = G0,
-    DAMP = 0.992; // G: mas maliit = mas mabagal ang sway
-  var G_FALL0 = 0.5,
-    G_FALL = G_FALL0,
-    D_FALL = 0.955; // gravity habang bumabagsak
-  // Phone sa Desktop mode: sobrang taas ng virtual screen pero makitid ang gilid, kaya ang haba ng lace
-  // at ang bagsak ay hindi bagay (mukhang patay ang sway). Kaya ang physics ay gumagamit ng "effective
-  // height" na may parehong proporsyon sa laptop. Ganun din ang gravity: naka-base sa effective height.
-  var gs = 1;
+  var NS = "http://www.w3.org/2000/svg";
+  var RATIO = 591 / 1004;
+  var N = 16; // points along the lace: 0 = hook, N-1 = card clip
+  var ITER = 14; // constraint passes per step (more = stiffer lace)
+  var G_FREE = 0.9; // gravity while the whole lanyard is falling
+  var G_HANG = 0.42; // gravity while hanging / swinging
+  var DAMP_FREE = 0.9995,
+    DAMP_HANG = 0.9935; // sway fades slowly = lively
+  var BOUNCE = 1.22; // 1 = dead stop, 2 = perfect rebound when the lace snaps tight
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fromLanding = document.documentElement.classList.contains("from-landing");
-  var ax,
-    ay,
-    L,
-    cw,
-    left = 0,
-    sw,
-    sh;
-  var x,
-    y,
-    px,
-    py,
-    tx,
-    ty,
-    gx = 0,
-    gy = 0;
-  var dragging = false,
-    moved = false,
-    sx = 0,
-    sy = 0,
-    running = false,
-    last = 0,
-    acc = 0;
-  var falling = false,
-    gNow = G,
-    dropped = false;
 
-  // "DEVELOPER" printed along the lace
-  var lace = lanyard.querySelector(".lace-text");
-  if (lace) lace.textContent = new Array(14).join("DEVELOPER  \u2022  ");
+  // Phone sa Desktop mode: sobrang taas ng virtual screen. Kaya ang physics ay gumagamit ng
+  // "effective height" na laptop-like ang proporsyon (gravity at haba ng lace ay naka-base dun).
+  var ax, ay, L, seg, cw, left = 0, sw, sh, gs = 1;
+  var X = [], Y = [], PX = [], PY = [], M = [];
+  var pinned = false, // true kapag nakasabit na sa hook
+    freefall = false, // bumabagsak pa ang buong lanyard
+    armed = false, // naghihintay ng SNAP
+    dropped = false,
+    dragging = false,
+    moved = false;
+  var tx = 0, ty = 0, gx = 0, gy = 0, sx = 0, sy = 0, dvx = 0, dvy = 0;
+  var running = false, last = 0, acc = 0, ang = 0;
+
+  /* ---- the lace, drawn as a curve (replaces the old straight bar) ---- */
+  lanyard.style.display = "none";
+  var orange =
+    (getComputedStyle(document.documentElement).getPropertyValue("--orange") || "").trim() || "#ff4f00";
+  var svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.cssText =
+    "position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:1";
+  function mk(tagName, attrs) {
+    var el = document.createElementNS(NS, tagName);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  var base = { fill: "none", "stroke-linejoin": "round", "stroke-linecap": "butt" };
+  function pathAttrs(extra) {
+    var o = {};
+    for (var k in base) o[k] = base[k];
+    for (var j in extra) o[j] = extra[j];
+    return o;
+  }
+  var pEdge = mk("path", pathAttrs({ stroke: "rgba(0,0,0,.34)", "stroke-width": 34 }));
+  var pMain = mk("path", pathAttrs({ id: "idLacePath", stroke: orange, "stroke-width": 30 }));
+  var pShine = mk("path", pathAttrs({ stroke: "rgba(255,255,255,.16)", "stroke-width": 8 }));
+  var txt = mk("text", {
+    fill: "#120400",
+    "font-size": 15,
+    "font-weight": 700,
+    "letter-spacing": 3.4,
+    dy: 5.2,
+    "font-family": "Poppins, system-ui, sans-serif",
+  });
+  var tp = mk("textPath", { href: "#idLacePath", startOffset: 6 });
+  tp.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#idLacePath");
+  txt.appendChild(tp);
+  svg.appendChild(pEdge);
+  svg.appendChild(pMain);
+  svg.appendChild(pShine);
+  svg.appendChild(txt);
+  stage.insertBefore(svg, lanyard);
 
   function layout() {
     var r = stage.getBoundingClientRect();
     sw = r.width;
     sh = r.height;
     left = r.left;
-    var vh = Math.min(sh, window.innerHeight, sw * 1.9); // sw * 1.9: laptop-like na proporsyon
+    var vh = Math.min(sh, window.innerHeight, sw * 1.9);
     ax = sw / 2;
     ay = -Math.round(vh * 0.16);
     var avail = vh - vh * 0.38 - 24 - 56;
     cw = Math.max(150, Math.min(360, sw * 0.7, avail * RATIO));
     L = Math.max(110, vh * 0.345);
+    seg = L / (N - 1);
     gs = Math.max(1, Math.min(3.5, vh / 900));
-    G = G0 * gs;
-    G_FALL = G_FALL0 * gs;
-    gNow = falling ? G_FALL : G;
     stage.style.setProperty("--card-w", cw + "px");
+    for (var i = 0; i < N; i++) M[i] = i === N - 1 ? 7 : 1; // mabigat ang card, magaan ang lace
+    tp.textContent = new Array(Math.ceil((L * 1.3) / 150) + 2).join("DEVELOPER  \u2022  ");
   }
+
   function rest() {
-    x = px = ax;
-    y = py = ay + L;
+    for (var i = 0; i < N; i++) {
+      X[i] = PX[i] = ax;
+      Y[i] = PY[i] = ay + i * seg;
+    }
+    pinned = true;
+    freefall = false;
+    armed = false;
+    ang = 0;
   }
+
+  // Nakatago sa taas: ang buong lanyard ay nakatiklop (slack) at hawak ang card. Pag nag-start, bagsak lahat.
   function startPos() {
-    // nasa labas ng screen, sa taas
     var cardH = cw / RATIO + 24;
-   
-    x = ax + 18;
-    px = x - 0.6;
-    y = py = -cardH - 60;
+    var yEnd = -cardH - 60;
+    var dy = seg * 0.84,
+      dx = Math.sqrt(seg * seg - dy * dy);
+    var drift = 2.8 * gs; // gumagalaw pakaliwa habang bumabagsak, kaya may swing pagsalo
+    var yTop = yEnd - (N - 1) * dy;
+    var T = Math.sqrt((2 * Math.max(10, ay - yTop)) / (G_FREE * gs));
+    for (var i = 0; i < N; i++) {
+      var k = N - 1 - i;
+      Y[i] = yEnd - k * dy;
+      X[i] = ax + drift * T + (i % 2 ? 0.5 : -0.5) * dx;
+      PX[i] = X[i] + drift;
+      PY[i] = Y[i];
+    }
+    pinned = false;
+    freefall = false;
+    armed = false;
+    ang = 0;
   }
 
   function step() {
-    if (dragging) {
-      px = x;
-      py = y;
-      x = tx;
-      y = ty;
-    } else {
-      var damp = falling ? D_FALL : DAMP;
-      var vx = (x - px) * damp,
-        vy = (y - py) * damp;
-      px = x;
-      py = y;
-      x += vx;
-      y += vy + gNow;
-    }
-    var minX = -left + cw / 2 + 6,
-      maxX = window.innerWidth - left - cw / 2 - 6;
-    x = Math.max(minX, Math.min(maxX, x));
-    if (!falling && y < ay + 20) y = ay + 20;
-    var dx = x - ax,
-      dy = y - ay,
-      d = Math.hypot(dx, dy);
-    if (dragging) {
-      var over = d - L;
-      if (over > 0) {
-        var soft = L + 140 * (1 - Math.exp(-over / 140));
-        x = ax + (dx / d) * soft;
-        y = ay + (dy / d) * soft;
+    var g = (freefall ? G_FREE : G_HANG) * gs;
+    var damp = freefall ? DAMP_FREE : DAMP_HANG;
+    var i;
+    for (i = 0; i < N; i++) {
+      if (i === 0 && pinned) continue;
+      if (i === N - 1 && dragging) {
+        PX[i] = X[i];
+        PY[i] = Y[i];
+        X[i] = tx;
+        Y[i] = ty;
+        continue;
       }
-    } else if (d > L) {
-      if (falling) {
-        // SNAP: biglang hihigpit ang lace, tatalbog ng kaunti, yung gilid na lakas ay magiging swing
-        var nx = dx / d,
-          ny = dy / d;
-        var vx0 = x - px,
-          vy0 = y - py;
-        x = ax + nx * L;
-        y = ay + ny * L;
-        var vn = vx0 * nx + vy0 * ny;
-        px = x - (vx0 - 1.12 * vn * nx);
-        py = y - (vy0 - 1.12 * vn * ny);
-        falling = false;
-        gNow = G;
-      } else {
-        var k = d + (L - d) * 0.28;
-        x = ax + (dx / d) * k;
-        y = ay + (dy / d) * k;
+      var vx = (X[i] - PX[i]) * damp,
+        vy = (Y[i] - PY[i]) * damp;
+      PX[i] = X[i];
+      PY[i] = Y[i];
+      X[i] += vx;
+      Y[i] += vy + g;
+    }
+    // sinalo ng hook ang tuktok ng lanyard
+    if (freefall && Y[0] >= ay) {
+      pinned = true;
+      freefall = false;
+      armed = true;
+      X[0] = PX[0] = ax;
+      Y[0] = PY[0] = ay;
+    }
+    for (var it = 0; it < ITER; it++) {
+      for (i = 0; i < N - 1; i++) {
+        var dx = X[i + 1] - X[i],
+          dy = Y[i + 1] - Y[i];
+        var d = Math.hypot(dx, dy) || 1e-6;
+        var diff = (d - seg) / d;
+        var w0 = i === 0 && pinned ? 0 : 1 / M[i];
+        var w1 = i + 1 === N - 1 && dragging ? 0 : 1 / M[i + 1];
+        var s = w0 + w1;
+        if (!s) continue;
+        X[i] += (dx * diff * w0) / s;
+        Y[i] += (dy * diff * w0) / s;
+        X[i + 1] -= (dx * diff * w1) / s;
+        Y[i + 1] -= (dy * diff * w1) / s;
+      }
+      if (pinned) {
+        X[0] = ax;
+        Y[0] = ay;
       }
     }
+    // SNAP: pag humigpit ang lace, tatalbog pataas ang buong lanyard, tapos mag-sa-sway
+    if (armed) {
+      var ex = X[N - 1] - ax,
+        ey = Y[N - 1] - ay,
+        ed = Math.hypot(ex, ey);
+      if (ed >= L * 0.985) {
+        armed = false;
+        var nx = ex / ed,
+          ny = ey / ed;
+        for (i = 1; i < N; i++) {
+          var ux = X[i] - PX[i],
+            uy = Y[i] - PY[i];
+          var vn = ux * nx + uy * ny;
+          if (vn > 0) {
+            PX[i] = X[i] - (ux - BOUNCE * vn * nx);
+            PY[i] = Y[i] - (uy - BOUNCE * vn * ny);
+          }
+        }
+      }
+    }
+    // huwag lumabas ng screen (konting labas lang pwede, para makapag-swing nang malaki)
+    var minX = -left + cw * 0.3,
+      maxX = window.innerWidth - left - cw * 0.3;
+    if (!freefall && pinned) X[N - 1] = Math.max(minX, Math.min(maxX, X[N - 1]));
+  }
+
+  function f1(n) {
+    return n.toFixed(1);
   }
   function render() {
-    var dx = x - ax,
-      dy = y - ay,
-      d = Math.hypot(dx, dy);
-    var ang = (-Math.atan2(dx, dy) * 180) / Math.PI;
-    lanyard.style.left = ax + "px";
-    lanyard.style.top = ay + "px";
-    lanyard.style.height = d + "px";
-    lanyard.style.transform = "rotate(" + ang + "deg)";
+    var d = "M" + f1(X[0]) + " " + f1(Y[0]);
+    for (var i = 1; i < N - 1; i++) {
+      d +=
+        " Q" + f1(X[i]) + " " + f1(Y[i]) + " " + f1((X[i] + X[i + 1]) / 2) + " " + f1((Y[i] + Y[i + 1]) / 2);
+    }
+    d += " L" + f1(X[N - 1]) + " " + f1(Y[N - 1]);
+    pEdge.setAttribute("d", d);
+    pMain.setAttribute("d", d);
+    pShine.setAttribute("d", d);
+    var a = N - 4;
+    var target = (-Math.atan2(X[N - 1] - X[a], Y[N - 1] - Y[a]) * 180) / Math.PI;
+    var dlt = ((((target - ang) % 360) + 540) % 360) - 180;
+    ang += dlt * 0.5;
+    ang = Math.max(-88, Math.min(88, ang));
     tag.style.transform =
-      "translate3d(" + (x - cw / 2) + "px," + y + "px,0) rotate(" + ang + "deg)";
+      "translate3d(" + (X[N - 1] - cw / 2) + "px," + Y[N - 1] + "px,0) rotate(" + ang + "deg)";
   }
+
   function frame(ts) {
     // time-based: kahit lag ang phone, hindi mag-slow-motion ang pagbagsak
     acc += Math.min(ts - last, 140);
@@ -325,11 +402,9 @@
       n++;
     }
     render();
-    var calm =
-      !falling &&
-      !dragging &&
-      Math.abs(x - px) + Math.abs(y - py) < 0.03 &&
-      Math.abs(x - ax) < 1.5;
+    var energy = 0;
+    for (var i = 0; i < N; i++) energy += Math.abs(X[i] - PX[i]) + Math.abs(Y[i] - PY[i]);
+    var calm = pinned && !dragging && !armed && energy < 0.05 * N && Math.abs(X[N - 1] - ax) < 1.2;
     if (calm) {
       running = false;
       window.__knBusy = false;
@@ -350,8 +425,8 @@
   function flip() {
     var on = tag.classList.toggle("flipped");
     tag.setAttribute("aria-pressed", on ? "true" : "false");
-    if (!reduce) {
-      px = x - 1.5;
+    if (!reduce && pinned) {
+      PX[N - 1] = X[N - 1] - 2.2;
       wake();
     }
   }
@@ -361,31 +436,46 @@
   }
 
   tag.addEventListener("pointerdown", function (e) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !pinned) return;
     tag.setPointerCapture(e.pointerId);
-    falling = false;
-    gNow = G;
+    armed = false;
     var p = pt(e);
     dragging = true;
     moved = false;
     sx = e.clientX;
     sy = e.clientY;
-    gx = x - p.x;
-    gy = y - p.y;
-    tx = x;
-    ty = y;
+    gx = X[N - 1] - p.x;
+    gy = Y[N - 1] - p.y;
+    tx = X[N - 1];
+    ty = Y[N - 1];
+    dvx = dvy = 0;
     wake();
   });
   tag.addEventListener("pointermove", function (e) {
     if (!dragging) return;
     var p = pt(e);
-    tx = p.x + gx;
-    ty = p.y + gy;
+    var nx = p.x + gx,
+      ny = p.y + gy;
+    var ddx = nx - ax,
+      ddy = ny - ay,
+      dd = Math.hypot(ddx, ddy);
+    if (dd > L) {
+      nx = ax + (ddx / dd) * L;
+      ny = ay + (ddy / dd) * L;
+    }
+    dvx = nx - tx;
+    dvy = ny - ty;
+    tx = nx;
+    ty = ny;
     if (Math.hypot(e.clientX - sx, e.clientY - sy) > 6) moved = true;
   });
   function release() {
     if (!dragging) return;
     dragging = false;
+    var cap = 26 * gs;
+    // ihagis ang card ayon sa bilis ng daliri
+    PX[N - 1] = X[N - 1] - Math.max(-cap, Math.min(cap, dvx * 0.6));
+    PY[N - 1] = Y[N - 1] - Math.max(-cap, Math.min(cap, dvy * 0.6));
     if (!moved) flip();
     wake();
   }
@@ -402,7 +492,7 @@
     }
   });
 
-    layout();
+  layout();
   if (reduce) {
     rest();
     render();
@@ -415,8 +505,7 @@
       if (started) return;
       started = true;
       dropped = true;
-      falling = true;
-      gNow = G_FALL;
+      freefall = true;
       wake();
     }
 
@@ -425,7 +514,7 @@
       // desktop: bumabagsak agad pagkatapos ng splash reveal
       // phone sa Desktop mode: mas maikling hintay (mabigat na ang page)
       var coarse = window.matchMedia("(pointer: coarse)").matches;
-      setTimeout(startFall, fromLanding ? (coarse ? 1250 : 1700) : (coarse ? 120 : 250));
+      setTimeout(startFall, fromLanding ? (coarse ? 1250 : 1700) : coarse ? 120 : 250);
     } else {
       // phone / tablet: bumabagsak lang kapag na-scroll na papunta sa ID
       new IntersectionObserver(
@@ -441,15 +530,17 @@
     }
   }
 
-  var lastW = window.innerWidth, lastH = window.innerHeight;
+  var lastW = window.innerWidth,
+    lastH = window.innerHeight;
   window.addEventListener("resize", function () {
     // sa phone, nag-ta-trigger ng resize pag nag-hide/show ang address bar habang nag-scroll.
     // huwag i-reset ang card sa mga ganung maliit na pagbabago.
     if (window.innerWidth === lastW && Math.abs(window.innerHeight - lastH) < 150) return;
-    lastW = window.innerWidth; lastH = window.innerHeight;
+    lastW = window.innerWidth;
+    lastH = window.innerHeight;
     layout();
-    if (reduce || dropped) rest();
-    else startPos();
+    if (reduce || (dropped && pinned)) rest();
+    else if (!dropped) startPos();
     render();
   });
 })();
